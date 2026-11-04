@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>News Cluster Lab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero">
+            <p class="eyebrow">TF-IDF · K-MEANS</p>
+            <h1>Find the story behind the story.</h1>
+            <p class="intro">
+                Paste a news headline and description. The same trained clustering
+                pipeline will place it in one of {{ cluster_count }} local clusters.
+            </p>
+        </section>
+
+        <section class="workspace">
+            <form method="post" class="card form-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">Classify locally</p>
+                        <h2>Analyze an article</h2>
+                    </div>
+                    <span class="status-dot">MODEL READY</span>
+                </div>
+
+                <label for="title">Headline</label>
+                <input id="title" name="title" value="{{ title }}" placeholder="Technology company launches cloud platform">
+
+                <label for="content">Article description</label>
+                <textarea id="content" name="content" rows="7" placeholder="Add the article text or a short description...">{{ content }}</textarea>
+
+                {% if error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+
+                <button type="submit">Find cluster <span>→</span></button>
+                <p class="note">No APIs. No external data. Text is cleaned and analyzed on this machine.</p>
+            </form>
+
+            <form method="post" action="{{ url_for('train') }}" class="card train-card">
+                <p class="eyebrow">Retrain locally</p>
+                <h2>Update the model</h2>
+                <p class="result-copy">
+                    Train TF-IDF and K-Means again using every article in
+                    <strong>news.csv</strong>. The new model replaces the saved model.
+                </p>
+                <button type="submit" class="secondary-button">Train model <span>↻</span></button>
+                {% if message %}
+                    <p class="success">{{ message }}</p>
+                {% endif %}
+            </form>
+
+            <section class="card result-card {% if not result %}empty{% endif %}">
+                {% if result %}
+                    <p class="eyebrow">Prediction result</p>
+                    <div class="result-title">
+                        <h2>{{ result.cluster_name }}</h2>
+                        <span class="cluster-number">#{{ result.cluster_id }}</span>
+                    </div>
+                    <p class="result-copy">This article is closest to the centroid of this cluster.</p>
+
+                    <div class="metric">
+                        <div class="metric-label">
+                            <span>Distance to centroid</span>
+                            <strong>{{ "%.4f"|format(result.distance_to_centroid) }}</strong>
+                        </div>
+                        <div class="metric-track">
+                            <div class="metric-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="keywords">
+                        <p class="eyebrow">Cluster keywords</p>
+                        <div class="tag-list">
+                            {% for keyword in result.keywords %}
+                                <span>{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon">◎</span>
+                        <p class="eyebrow">Waiting for text</p>
+                        <h2>Your result will appear here.</h2>
+                        <p>Use the form to see the assigned cluster and its strongest keywords.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>
