@@ -46,6 +46,10 @@ artifacts/
 !Projects/Spam Detection/models/
 !Projects/Spam Detection/models/**
 
+# Allow production model for Retail Customer Segmentation deployment
+!Projects/Retail_Customer_Segmentation/model/
+!Projects/Retail_Customer_Segmentation/model/**
+
 # OS files
 .DS_Store
 Thumbs.db

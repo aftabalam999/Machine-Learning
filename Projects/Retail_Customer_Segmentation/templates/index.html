@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Customer Segmentation | K-Means</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <span class="badge">K-Means Unsupervised Model · K = {{ cluster_profiles | length }}</span>
+      <h1>Retail Customer Segmentation</h1>
+      <p class="subtitle">
+        Enter annual spending across the six wholesale product categories to predict the customer's segment.
+      </p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Customer Spending Profile</h2>
+          <div class="presets">
+            <span class="preset-label">Presets:</span>
+            <button type="button" class="preset-btn" onclick="applyPreset(12000, 5000, 7000, 1500, 2500, 1000)">Notebook Example</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(15000, 9000, 12000, 2500, 3200, 2200)">High All-Round</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(1200, 6000, 10500, 350, 3600, 300)">Retail / Grocery</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(8500, 1400, 1900, 2200, 250, 600)">Fresh &amp; Frozen</button>
+          </div>
+        </div>
+
+        {% if error %}
+          <div class="alert error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/" class="spending-form">
+          <div class="input-grid">
+            {% for feat in features %}
+              <div class="form-group">
+                <label for="{{ feat }}">{{ feature_labels[feat] }}</label>
+                <div class="input-wrapper">
+                  <input
+                    type="number"
+                    id="{{ feat }}"
+                    name="{{ feat }}"
+                    min="0"
+                    step="any"
+                    required
+                    value="{{ form_values[feat] }}"
+                  />
+                  <span class="unit">m.u.</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Predict Segment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card result-card">
+        <h2>Prediction Result</h2>
+        {% if prediction %}
+          <div class="result-banner cluster-{{ prediction.cluster }}">
+            <div class="cluster-pill">Cluster {{ prediction.cluster }}</div>
+            <p class="cluster-desc">{{ prediction.description }}</p>
+          </div>
+
+          <h3 class="section-subtitle">Customer vs. Cluster {{ prediction.cluster }} Typical Profile</h3>
+          <div class="comparison-list">
+            {% for item in prediction.comparison %}
+              <div class="comp-row">
+                <div class="comp-labels">
+                  <span class="comp-name">{{ item.label }}</span>
+                  <span class="comp-values">
+                    <strong>{{ "{:,.0f}".format(item.customer) }}</strong>
+                    <span class="muted">/ avg {{ "{:,.0f}".format(item.centroid) }}</span>
+                  </span>
+                </div>
+                <div class="bars">
+                  <div class="bar-track">
+                    <div class="bar bar-customer" style="width: {{ item.customer_pct }}%"></div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar bar-centroid" style="width: {{ item.centroid_pct }}%"></div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-customer"></i> Entered Customer</span>
+            <span><i class="dot dot-centroid"></i> Cluster {{ prediction.cluster }} Centroid</span>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <p>Submit spending values on the left to classify a customer into one of the {{ cluster_profiles | length }} discovered segments.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card segments-section">
+      <h2>Discovered Customer Segments</h2>
+      <div class="segments-grid">
+        {% for profile in cluster_profiles %}
+          <div class="segment-box {% if prediction and prediction.cluster == profile.cluster %}active{% endif %}">
+            <div class="segment-head">
+              <span class="cluster-pill small">Cluster {{ profile.cluster }}</span>
+            </div>
+            <p class="segment-desc">{{ profile.description }}</p>
+            <dl class="centroid-stats">
+              {% for feat in features %}
+                <div>
+                  <dt>{{ feature_labels[feat] }}</dt>
+                  <dd>{{ "{:,.0f}".format(profile.centroids[feat]) }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function applyPreset(fresh, milk, grocery, frozen, detergents, delicassen) {
+      document.getElementById("Fresh").value = fresh;
+      document.getElementById("Milk").value = milk;
+      document.getElementById("Grocery").value = grocery;
+      document.getElementById("Frozen").value = frozen;
+      document.getElementById("Detergents_Paper").value = detergents;
+      document.getElementById("Delicassen").value = delicassen;
+    }
+  </script>
+</body>
+</html>
